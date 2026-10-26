@@ -10,6 +10,7 @@
     <li>1.4</li>
     <li>1.5</li>
     <li>1.6</li>
+    <li>1.7</li>
   </supportedVersions>
   <modDependencies>
     <li>
@@ -75,6 +76,6 @@ Commissioned by [url=https://www.twitch.tv/GGVikky1]GGVikky[/url] on the RimWorl
 [*] Use [url=https://github.com/RimSort/RimSort/releases/latest]RimSort[/url] to sort your mods
 [/list] 
 
-[url=https://steamcommunity.com/sharedfiles/filedetails/changelog/3261302741][img]https://img.shields.io/github/v/release/emipa606/SmarterDeconstructionAndMining?label=latest%20version&amp;style=plastic&amp;color=9f1111&amp;labelColor=black[/img][/url] | tags: roofs, deconstruction, mining</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.6.1</modVersion>
+[url=https://steamcommunity.com/sharedfiles/filedetails/changelog/3261302741][img]https://img.shields.io/github/v/release/emipa606/SmarterDeconstructionAndMining?label=latest%20version&amp;style=plastic&amp;color=9f1111&amp;labelColor=black[/img][/url] | deconstruction, mining, roofs</description>
+  <modVersion IgnoreIfNoMatchingField="True">1.7.0</modVersion>
 </ModMetaData>

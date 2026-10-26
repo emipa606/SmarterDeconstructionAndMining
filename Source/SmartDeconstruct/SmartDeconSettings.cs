@@ -11,19 +11,19 @@ public class SmartDeconSettings : ModSettings
     public bool Buildings = true;
 
     public bool CancelThick = true;
+
+    public bool Mining = true;
+
+    public bool NonColonists;
+
+    public bool Thick;
     [Unsaved] private ResearchProjectDef defaultResearchProjectDef;
 
     private bool defaultsSet;
 
     private bool explicitNull;
 
-    public bool Mining = true;
-
-    public bool NonColonists;
-
     private string research;
-
-    public bool Thick;
 
     public ResearchProjectDef ThickResearch
     {

@@ -53,4 +53,4 @@ Commissioned by [GGVikky](https://www.twitch.tv/GGVikky1) on the RimWorld Mod Ma
 
  
 
-[![Image](https://img.shields.io/github/v/release/emipa606/SmarterDeconstructionAndMining?label=latest%20version&style=plastic&color=9f1111&labelColor=black)](https://steamcommunity.com/sharedfiles/filedetails/changelog/3261302741) | tags: roofs, deconstruction, mining
+[![Image](https://img.shields.io/github/v/release/emipa606/SmarterDeconstructionAndMining?label=latest%20version&style=plastic&color=9f1111&labelColor=black)](https://steamcommunity.com/sharedfiles/filedetails/changelog/3261302741) | deconstruction, mining, roofs

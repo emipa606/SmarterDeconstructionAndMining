@@ -98,9 +98,9 @@ public class SmartDeconstructMod : Mod
             curY += 32f;
         }
 
-        foreach (var item in researches.Except(Settings.ThickResearch).OrderBy(def => def.label))
+        foreach (var item in researches.Except(Settings.ThickResearch).OrderBy(def => def?.label))
         {
-            if (Widgets.ButtonText(buttonFunction(), item.LabelCap))
+            if (item != null && Widgets.ButtonText(buttonFunction(), item.LabelCap))
             {
                 Settings.ThickResearch = item;
             }
@@ -154,8 +154,12 @@ public class SmartDeconstructMod : Mod
                     var thing2 = jobInfo.TargetA.Thing;
                     var roofs = new List<IntVec3>();
                     var supporters = new List<Building>();
-                    var designation = isMine ? DesignationDefOf.Mine :
-                        isDeconstruction ? DesignationDefOf.Deconstruct : null;
+                    var designation = DesignationDefOf.Mine;
+                    if (!isMine)
+                    {
+                        designation = isDeconstruction ? DesignationDefOf.Deconstruct : null;
+                    }
+
                     if (!thing2.def.holdsRoof)
                     {
                         return;
@@ -190,11 +194,11 @@ public class SmartDeconstructMod : Mod
                                 break;
                             }
                         });
-                    foreach (var building in supporters)
+                    foreach (var buildingPos in supporters.Select(building => building.Position))
                     {
-                        map2.floodFiller.FloodFill(building.Position,
-                            x => x.InHorDistOf(building.Position, 6.9f) &&
-                                x.InHorDistOf(building.Position, 13.8f) && x.Roofed(map2) || x == building.Position,
+                        map2.floodFiller.FloodFill(buildingPos,
+                            x => x.InHorDistOf(buildingPos, 6.9f) &&
+                                x.InHorDistOf(buildingPos, 13.8f) && x.Roofed(map2) || x == buildingPos,
                             delegate(IntVec3 x)
                             {
                                 if (roofs.Contains(x))
