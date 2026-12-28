@@ -11,7 +11,7 @@ namespace SmartDeconstruct;
 
 public class SmartDeconstructMod : Mod
 {
-    // Twice the vanilla support distance, to also cover mods that increase it
+    // Twice the vanilla support distance, to also cover mods that increase it up to that
     private const float MaxRoofDistance = 13.8f;
 
     private static readonly List<IntVec3> tempBuildRoofCells = [];
@@ -332,7 +332,7 @@ public class SmartDeconstructMod : Mod
     {
         var edifices = map.edificeGrid.InnerArray;
         var removed = new List<(int index, Building edifice)>();
-        // Mined rock only holds roofs within the vanilla distance, so there is no need to look further
+        // Assumes that mods do not extend the reach of rock, which keeps mining checks fast
         var roofDistance = designation == DesignationDefOf.Mine
             ? RoofCollapseUtility.RoofMaxSupportDistance
             : MaxRoofDistance;
