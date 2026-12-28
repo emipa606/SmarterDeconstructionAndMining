@@ -332,11 +332,15 @@ public class SmartDeconstructMod : Mod
     {
         var edifices = map.edificeGrid.InnerArray;
         var removed = new List<(int index, Building edifice)>();
+        // Mined rock only holds roofs within the vanilla distance, so there is no need to look further
+        var roofDistance = designation == DesignationDefOf.Mine
+            ? RoofCollapseUtility.RoofMaxSupportDistance
+            : MaxRoofDistance;
         try
         {
             // Hide the target and everything else that is about to be removed, so the game can tell what would still hold.
             // The array is written directly to be able to restore exactly what was there.
-            foreach (var cell in GenRadial.RadialCellsAround(target.Position, MaxRoofDistance * 2, true))
+            foreach (var cell in GenRadial.RadialCellsAround(target.Position, roofDistance + MaxRoofDistance, true))
             {
                 if (!cell.InBounds(map))
                 {
@@ -355,7 +359,7 @@ public class SmartDeconstructMod : Mod
                 edifices[index] = null;
             }
 
-            var roofs = GenRadial.RadialCellsAround(target.Position, MaxRoofDistance, true).Where(cell =>
+            var roofs = GenRadial.RadialCellsAround(target.Position, roofDistance, true).Where(cell =>
                 cell.InBounds(map) && cell.Roofed(map) &&
                 !RoofCollapseUtility.WithinRangeOfRoofHolder(cell, map)).ToList();
 
