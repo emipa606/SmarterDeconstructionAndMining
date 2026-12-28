@@ -11,6 +11,9 @@ namespace SmartDeconstruct;
 
 public class SmartDeconstructMod : Mod
 {
+    // Twice the vanilla support distance, to also cover mods that increase it up to that
+    private const float MaxRoofDistance = 13.8f;
+
     private static readonly List<IntVec3> tempBuildRoofCells = [];
 
     private static readonly List<IntVec3> tempRoofCells = [];
@@ -152,8 +155,6 @@ public class SmartDeconstructMod : Mod
                     var map2 = pawn.Map;
                     var jobInfo = new JobInfo(__instance.job);
                     var thing2 = jobInfo.TargetA.Thing;
-                    var roofs = new List<IntVec3>();
-                    var supporters = new List<Building>();
                     var designation = DesignationDefOf.Mine;
                     if (!isMine)
                     {
@@ -165,49 +166,7 @@ public class SmartDeconstructMod : Mod
                         return;
                     }
 
-                    map2.floodFiller.FloodFill(thing2.Position,
-                        x => x.InHorDistOf(thing2.Position, 13.8f) && x.Roofed(map2) ||
-                             thing2.OccupiedRect().Contains(x), delegate(IntVec3 x)
-                        {
-                            if (x.InHorDistOf(thing2.Position, 6.9f) && x.Roofed(map2))
-                            {
-                                roofs.Add(x);
-                            }
-
-                            for (var j = 0; j < 5; j++)
-                            {
-                                var c3 = x + GenAdj.CardinalDirectionsAndInside[j];
-                                if (!c3.InBounds(map2))
-                                {
-                                    continue;
-                                }
-
-                                var edifice2 = c3.GetEdifice(map2);
-                                if (edifice2 == null || !edifice2.def.holdsRoof || edifice2 == thing2 ||
-                                    getDesignation(edifice2, designation, map2) != null ||
-                                    supporters.Contains(edifice2))
-                                {
-                                    continue;
-                                }
-
-                                supporters.Add(edifice2);
-                                break;
-                            }
-                        });
-                    foreach (var buildingPos in supporters.Select(building => building.Position))
-                    {
-                        map2.floodFiller.FloodFill(buildingPos,
-                            x => x.InHorDistOf(buildingPos, 6.9f) &&
-                                x.InHorDistOf(buildingPos, 13.8f) && x.Roofed(map2) || x == buildingPos,
-                            delegate(IntVec3 x)
-                            {
-                                if (roofs.Contains(x))
-                                {
-                                    roofs.Remove(x);
-                                }
-                            });
-                    }
-
+                    var roofs = getRoofsHeldOnlyBy(thing2, designation, map2);
                     if (!roofs.Any())
                     {
                         return;
@@ -366,6 +325,59 @@ public class SmartDeconstructMod : Mod
             }
 
             yield return toil;
+        }
+    }
+
+    private static List<IntVec3> getRoofsHeldOnlyBy(Thing target, DesignationDef designation, Map map)
+    {
+        var edifices = map.edificeGrid.InnerArray;
+        var removed = new List<(int index, Building edifice)>();
+        // Assumes that mods do not extend the reach of rock, which keeps mining checks fast
+        var roofDistance = designation == DesignationDefOf.Mine
+            ? RoofCollapseUtility.RoofMaxSupportDistance
+            : MaxRoofDistance;
+        try
+        {
+            // The game can only check the real map, so hide everything that is about to be removed.
+            // This is safe: everything is put back before the game continues, even after an error. The player never sees it.
+            foreach (var cell in GenRadial.RadialCellsAround(target.Position, roofDistance + MaxRoofDistance, true))
+            {
+                if (!cell.InBounds(map))
+                {
+                    continue;
+                }
+
+                var edifice = cell.GetEdifice(map);
+                if (edifice == null || !edifice.def.holdsRoof ||
+                    edifice != target && getDesignation(edifice, designation, map) == null)
+                {
+                    continue;
+                }
+
+                var index = map.cellIndices.CellToIndex(cell);
+                removed.Add((index, edifice));
+                edifices[index] = null;
+            }
+
+            var roofs = GenRadial.RadialCellsAround(target.Position, roofDistance, true).Where(cell =>
+                cell.InBounds(map) && cell.Roofed(map) &&
+                !RoofCollapseUtility.WithinRangeOfRoofHolder(cell, map)).ToList();
+
+            // Only keep the roofs that the target itself is holding up
+            foreach (var (index, edifice) in removed.Where(tuple => tuple.edifice == target))
+            {
+                edifices[index] = edifice;
+            }
+
+            roofs.RemoveAll(cell => !RoofCollapseUtility.WithinRangeOfRoofHolder(cell, map));
+            return roofs;
+        }
+        finally
+        {
+            foreach (var (index, edifice) in removed)
+            {
+                edifices[index] = edifice;
+            }
         }
     }
 
