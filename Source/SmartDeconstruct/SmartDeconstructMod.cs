@@ -338,8 +338,8 @@ public class SmartDeconstructMod : Mod
             : MaxRoofDistance;
         try
         {
-            // Hide the target and everything else that is about to be removed, so the game can tell what would still hold.
-            // The array is written directly to be able to restore exactly what was there.
+            // The game can only check the real map, so hide everything that is about to be removed.
+            // This is safe: everything is put back before the game continues, even after an error. The player never sees it.
             foreach (var cell in GenRadial.RadialCellsAround(target.Position, roofDistance + MaxRoofDistance, true))
             {
                 if (!cell.InBounds(map))
